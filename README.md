@@ -1,24 +1,105 @@
-# Go User CRUD Server
+# Go User CRUD Server with Authentication & PostgreSQL
 
-A simple RESTful API server built with Go for managing users with CRUD operations.
+A complete RESTful API server built with Go featuring user management, JWT authentication, role-based access control, and PostgreSQL database integration with automatic fallback to in-memory mode.
 
-## Prerequisites
+## 🌟 Features
 
-- Go 1.21 or higher installed on your system
+- ✅ User Authentication (Register, Login, Logout)
+- ✅ Password Management (Update, Forgot, Reset)
+- ✅ Role-Based Access Control (Super Admin, Admin, Viewer)
+- ✅ PostgreSQL Database Integration
+- ✅ Automatic fallback to in-memory mode if DB unavailable
+- ✅ JWT-like Token Authentication
+- ✅ Thread-safe operations
+- ✅ Auto-reload in development mode with Air
+- ✅ Environment-based configuration
+- ✅ Pre-loaded dummy data for testing
+
+## 📋 Prerequisites
+
+- Go 1.21 or higher
+- PostgreSQL (optional - server runs without it)
 - Basic knowledge of REST APIs
 
-## Installation
+## 🚀 Quick Start
 
-1. **Clone or navigate to the project directory:**
+### 1. Clone the Repository
 
-   ```bash
-   cd /Users/techloset/Documents/Dev/go-server
-   ```
+```bash
+git clone <your-repo-url>
+cd go-server
+```
 
-2. **Install dependencies:**
-   ```bash
-   go mod tidy
-   ```
+### 2. Set Up Environment Variables
+
+Copy the example environment file:
+
+```bash
+cp .env.example .env
+```
+
+Edit `.env` with your configuration:
+
+```env
+# Server Configuration
+PORT=8080
+HOST=localhost
+
+# Database Configuration (PostgreSQL)
+DB_HOST=localhost
+DB_PORT=5432
+DB_USER=postgres
+DB_PASSWORD=your_password_here
+DB_NAME=go_server_db
+DB_SSLMODE=disable
+
+# JWT Configuration
+JWT_SECRET=your-super-secret-jwt-key-change-in-production
+
+# Application Settings
+ENV=development
+LOG_LEVEL=info
+```
+
+**⚠️ Important:**
+
+- Never commit `.env` to git (it's already in `.gitignore`)
+- Always use `.env.example` as a template with safe placeholder values
+- Change `JWT_SECRET` to a strong random string in production
+
+### 3. Install Dependencies
+
+```bash
+go mod tidy
+```
+
+### 4. (Optional) Set Up PostgreSQL
+
+If you want persistent storage:
+
+```bash
+# Install PostgreSQL (macOS)
+brew install postgresql@15
+brew services start postgresql
+
+# Create database
+createdb go_server_db
+
+# Server will automatically create tables on first run
+```
+
+**Note:** If PostgreSQL is not available, the server will automatically run in **in-memory mode** with a clear warning message.
+
+### 5. Run the Server
+
+```bash
+go run main.go
+```
+
+You'll see a status screen showing:
+
+- ✅ Database connected (if PostgreSQL is running)
+- ⚠️ In-memory mode (if PostgreSQL is not available)
 
 ## Running the Server
 
