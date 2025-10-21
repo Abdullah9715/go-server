@@ -1,10 +1,12 @@
 package routes
 
 import (
+	"fmt"
 	"net/http"
 	"time"
 
 	"go-server/controllers"
+	"go-server/database"
 	"go-server/middleware"
 	"go-server/models"
 
@@ -37,7 +39,31 @@ func SetupRoutes() *mux.Router {
 	router.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
-		w.Write([]byte(`{"status": "healthy", "timestamp": "` + time.Now().Format(time.RFC3339) + `"}`))
+		
+		dbStatus := "disconnected"
+		dbMessage := "Database is not connected - running in memory mode"
+		if database.CheckConnection() {
+			dbStatus = "connected"
+			dbMessage = "Database is connected and healthy"
+		}
+		
+		response := fmt.Sprintf(`{
+			"status": "healthy",
+			"timestamp": "%s",
+			"database": {
+				"status": "%s",
+				"message": "%s"
+			},
+			"mode": "%s"
+		}`, time.Now().Format(time.RFC3339), dbStatus, dbMessage, 
+		func() string {
+			if database.CheckConnection() {
+				return "persistent"
+			}
+			return "in-memory"
+		}())
+		
+		w.Write([]byte(response))
 	}).Methods("GET")
 
 	// Public authentication routes (no auth required)
